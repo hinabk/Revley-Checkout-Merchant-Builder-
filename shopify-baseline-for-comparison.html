@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Checkout Editor — Shopify-style baseline</title>
+<style>
+  :root{
+    --bg:#f1f2f3;
+    --surface:#ffffff;
+    --line:#e3e5e7;
+    --ink:#1a1a1a;
+    --ink-soft:#6d7175;
+    --green:#008060;
+    --green-dark:#006e52;
+    --green-bg:#e3f1ee;
+    --danger:#d82c0d;
+    --radius:8px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);font-size:13px;}
+  .app{display:grid;grid-template-rows:auto 1fr;height:100vh;}
+
+  /* topbar */
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:0 16px;height:56px;background:var(--surface);border-bottom:1px solid var(--line);}
+  .topbar-left{display:flex;align-items:center;gap:10px;}
+  .logo-mark{width:28px;height:28px;border-radius:6px;background:var(--green);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px;}
+  .topbar-title{font-weight:600;font-size:14px;}
+  .topbar-sub{color:var(--ink-soft);font-size:12px;}
+  .topbar-right{display:flex;align-items:center;gap:8px;}
+  .device-toggle{display:flex;background:#f1f2f3;border-radius:6px;padding:2px;gap:2px;}
+  .device-toggle button{border:none;background:transparent;padding:6px 12px;border-radius:5px;font-size:12px;cursor:pointer;color:var(--ink-soft);font-family:var(--font);}
+  .device-toggle button.active{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08);font-weight:600;}
+  .btn{border:1px solid var(--line);background:#fff;padding:7px 14px;border-radius:6px;font-size:12px;cursor:pointer;font-family:var(--font);font-weight:500;color:var(--ink);}
+  .btn:hover{background:#f6f6f7;}
+  .btn-primary{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .btn-primary:hover{background:#000;}
+
+  /* layout */
+  .layout{display:grid;grid-template-columns:280px 1fr 320px;height:calc(100vh - 56px);overflow:hidden;}
+  .panel{background:var(--surface);overflow-y:auto;}
+  .sections-panel{border-right:1px solid var(--line);padding:14px;}
+  .config-panel{border-left:1px solid var(--line);padding:14px;}
+  .preview-panel{background:#e8e9eb;display:flex;align-items:flex-start;justify-content:center;padding:28px;overflow-y:auto;}
+
+  .panel-title{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft);font-weight:600;margin:4px 0 10px;}
+
+  .section-item{display:flex;align-items:center;gap:8px;padding:10px 10px;border:1px solid var(--line);border-radius:6px;margin-bottom:6px;background:#fff;cursor:pointer;}
+  .section-item.selected{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);}
+  .section-item .grip{color:#c9cccf;cursor:grab;font-size:14px;letter-spacing:1px;}
+  .section-item .label{flex:1;font-size:13px;font-weight:500;}
+  .section-item .type{font-size:11px;color:var(--ink-soft);display:block;}
+  .section-item .arrows{display:flex;flex-direction:column;gap:2px;}
+  .section-item .arrows button{border:none;background:none;cursor:pointer;color:var(--ink-soft);font-size:10px;padding:0 2px;}
+  .section-item .arrows button:hover{color:var(--ink);}
+  .section-item .locked{color:#c9cccf;font-size:10px;}
+
+  .add-section-btn{width:100%;border:1px dashed #c9cccf;background:#fafbfb;padding:10px;border-radius:6px;font-size:12px;color:var(--ink-soft);cursor:pointer;font-family:var(--font);margin-top:8px;}
+  .add-section-btn:hover{border-color:var(--ink-soft);color:var(--ink);}
+
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:12px;font-weight:500;margin-bottom:5px;color:var(--ink);}
+  .field input[type=text], .field input[type=number], .field select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;font-size:12px;font-family:var(--font);}
+  .field input[type=color]{width:36px;height:28px;border:1px solid var(--line);border-radius:4px;padding:2px;cursor:pointer;}
+  .color-row{display:flex;align-items:center;gap:8px;}
+  .color-row span{font-size:11px;color:var(--ink-soft);font-family:monospace;}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);}
+  .toggle-row:last-child{border-bottom:none;}
+  .toggle-row .name{font-size:12px;font-weight:500;}
+  .toggle-row .desc{font-size:11px;color:var(--ink-soft);}
+  .switch{position:relative;width:34px;height:20px;flex-shrink:0;}
+  .switch input{opacity:0;width:0;height:0;}
+  .slider{position:absolute;inset:0;background:#c9cccf;border-radius:20px;cursor:pointer;transition:.15s;}
+  .slider:before{content:"";position:absolute;width:16px;height:16px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.15s;}
+  input:checked + .slider{background:var(--green);}
+  input:checked + .slider:before{transform:translateX(14px);}
+  .empty-config{color:var(--ink-soft);font-size:12px;padding:20px 4px;text-align:center;}
+
+  /* preview device */
+  .device-frame{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.12), 0 8px 24px rgba(0,0,0,.08);transition:width .2s ease;overflow:hidden;}
+  .device-frame.desktop{width:520px;}
+  .device-frame.mobile{width:340px;}
+  .preview-topbar{padding:10px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;}
+  .preview-topbar .dot{width:8px;height:8px;border-radius:50%;background:#dfe1e3;}
+  .preview-body{padding:24px;}
+  .preview-logo{height:26px;margin-bottom:18px;display:flex;align-items:center;}
+  .preview-logo img{max-height:26px;}
+  .preview-logo .placeholder{font-weight:700;font-size:16px;}
+  .checkout-section{margin-bottom:18px;}
+  .checkout-section h4{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft);margin:0 0 8px;font-weight:600;}
+  .fake-input{border:1px solid var(--line);border-radius:6px;padding:9px 10px;font-size:12px;color:#8c9196;margin-bottom:6px;background:#fcfcfc;}
+  .express-row{display:flex;gap:8px;margin-bottom:6px;}
+  .express-btn{flex:1;border-radius:6px;padding:10px;text-align:center;font-size:11px;font-weight:600;color:#fff;}
+  .pay-methods{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+  .pay-chip{border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-size:10px;color:var(--ink-soft);background:#fafbfb;}
+  .badges-row{display:flex;gap:8px;margin-top:8px;}
+  .badge-chip{font-size:9px;border:1px solid var(--line);border-radius:4px;padding:3px 6px;color:var(--ink-soft);}
+  .upsell-card{border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;gap:10px;align-items:center;background:#fafbfb;}
+  .upsell-card .thumb{width:40px;height:40px;border-radius:6px;background:#e3e5e7;flex-shrink:0;}
+  .upsell-card .info{flex:1;}
+  .upsell-card .info .name{font-size:12px;font-weight:600;}
+  .upsell-card .info .price{font-size:11px;color:var(--ink-soft);}
+  .upsell-add{font-size:11px;font-weight:600;padding:5px 10px;border-radius:5px;border:1px solid var(--ink);background:#fff;}
+  .summary-row{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;color:var(--ink-soft);}
+  .summary-row.total{color:var(--ink);font-weight:700;font-size:14px;border-top:1px solid var(--line);padding-top:10px;margin-top:6px;}
+  .pay-btn{width:100%;border:none;border-radius:6px;padding:12px;text-align:center;font-size:13px;font-weight:700;color:#fff;margin-top:14px;}
+
+  .drag-hint{font-size:11px;color:#8c9196;margin-bottom:10px;line-height:1.5;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="logo-mark">S</div>
+      <div>
+        <div class="topbar-title">Checkout editor</div>
+        <div class="topbar-sub">im8health · Checkout</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="device-toggle">
+        <button id="dev-desktop" class="active">Desktop</button>
+        <button id="dev-mobile">Mobile</button>
+      </div>
+      <button class="btn">Discard</button>
+      <button class="btn btn-primary">Save</button>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <!-- SECTIONS LIST -->
+    <div class="panel sections-panel">
+      <div class="panel-title">Sections</div>
+      <div class="drag-hint">Use the arrows to reorder. Some sections are fixed by Shopify and can't move.</div>
+      <div id="section-list"></div>
+      <button class="add-section-btn" id="add-section">+ Add section</button>
+    </div>
+
+    <!-- PREVIEW -->
+    <div class="panel preview-panel">
+      <div class="device-frame desktop" id="device-frame">
+        <div class="preview-topbar">
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        </div>
+        <div class="preview-body" id="preview-body"></div>
+      </div>
+    </div>
+
+    <!-- CONFIG -->
+    <div class="panel config-panel" id="config-panel">
+      <div class="panel-title">Section settings</div>
+      <div class="empty-config">Select a section on the left to edit its settings.</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const state = {
+  device: 'desktop',
+  selected: null,
+  sections: [
+    {id:'express', type:'express', label:'Express checkout', locked:false, enabled:true},
+    {id:'contact', type:'contact', label:'Contact', locked:true, enabled:true},
+    {id:'shipping', type:'shipping', label:'Shipping address', locked:true, enabled:true},
+    {id:'delivery', type:'delivery', label:'Delivery method', locked:true, enabled:true},
+    {id:'payment', type:'payment', label:'Payment', locked:true, enabled:true},
+    {id:'summary', type:'summary', label:'Order summary', locked:true, enabled:true},
+  ],
+  branding: { logoText:'im8', accent:'#1a1a1a', bg:'#ffffff', badges:true },
+  payments: { card:true, applepay:true, googlepay:false, paypal:false, klarna:false },
+  upsell: { enabled:false, name:'Travel packets (10ct)', price:'$18.00' }
+};
+
+function el(html){ const t=document.createElement('template'); t.innerHTML=html.trim(); return t.content.firstChild; }
+
+function renderSections(){
+  const list = document.getElementById('section-list');
+  list.innerHTML = '';
+  state.sections.forEach((s, i) => {
+    const item = el(`
+      <div class="section-item ${state.selected===s.id?'selected':''}" data-id="${s.id}">
+        <span class="grip">⠿</span>
+        <div style="flex:1">
+          <span class="label">${s.label}</span>
+          ${s.locked ? '<span class="type">Fixed position</span>' : '<span class="type">Custom section</span>'}
+        </div>
+        ${s.locked ? '<span class="locked">🔒</span>' : `
+        <div class="arrows">
+          <button data-act="up" ${i===0?'disabled':''}>▲</button>
+          <button data-act="down" ${i===state.sections.length-1?'disabled':''}>▼</button>
+        </div>`}
+      </div>
+    `);
+    item.addEventListener('click', (e) => {
+      if(e.target.dataset.act) return;
+      state.selected = s.id;
+      renderSections(); renderConfig();
+    });
+    item.querySelectorAll('[data-act]').forEach(btn=>{
+      btn.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        const idx = state.sections.findIndex(x=>x.id===s.id);
+        const dir = btn.dataset.act === 'up' ? -1 : 1;
+        const swapWith = idx+dir;
+        if(state.sections[swapWith] && !state.sections[swapWith].locked && !s.locked){
+          [state.sections[idx], state.sections[swapWith]] = [state.sections[swapWith], state.sections[idx]];
+          renderSections(); renderPreview();
+        }
+      });
+    });
+    list.appendChild(item);
+  });
+}
+
+function renderConfig(){
+  const panel = document.getElementById('config-panel');
+  const s = state.sections.find(x=>x.id===state.selected);
+  if(!s){ panel.innerHTML = '<div class="panel-title">Section settings</div><div class="empty-config">Select a section on the left to edit its settings.</div>'; return; }
+
+  let body = '';
+  if(s.type==='express' || s.type==='summary' || s.type==='contact' || s.type==='shipping' || s.type==='delivery'){
+    body += `<div class="field"><label>Branding</label></div>
+      <div class="field">
+        <label>Logo text</label>
+        <input type="text" id="cfg-logo" value="${state.branding.logoText}">
+      </div>
+      <div class="field">
+        <label>Accent color</label>
+        <div class="color-row">
+          <input type="color" id="cfg-accent" value="${state.branding.accent}">
+          <span>${state.branding.accent}</span>
+        </div>
+      </div>
+      <div class="toggle-row">
+        <div><div class="name">Trust badges</div><div class="desc">Show security badges below payment</div></div>
+        <label class="switch"><input type="checkbox" id="cfg-badges" ${state.branding.badges?'checked':''}><span class="slider"></span></label>
+      </div>`;
+  }
+  if(s.type==='payment'){
+    body += `<div class="panel-title" style="margin-top:16px">Accepted payment methods</div>`;
+    Object.entries({card:'Credit card',applepay:'Apple Pay',googlepay:'Google Pay',paypal:'PayPal',klarna:'Klarna (buy now, pay later)'}).forEach(([k,label])=>{
+      body += `<div class="toggle-row">
+        <div class="name">${label}</div>
+        <label class="switch"><input type="checkbox" class="cfg-pay" data-key="${k}" ${state.payments[k]?'checked':''}><span class="slider"></span></label>
+      </div>`;
+    });
+  }
+  if(s.type==='summary'){
+    body += `<div class="panel-title" style="margin-top:16px">Post-purchase upsell</div>
+      <div class="toggle-row">
+        <div><div class="name">Show upsell offer</div><div class="desc">Adds a one-click add-on before payment</div></div>
+        <label class="switch"><input type="checkbox" id="cfg-upsell" ${state.upsell.enabled?'checked':''}><span class="slider"></span></label>
+      </div>
+      ${state.upsell.enabled ? `
+      <div class="field" style="margin-top:10px">
+        <label>Offer product</label>
+        <input type="text" id="cfg-upsell-name" value="${state.upsell.name}">
+      </div>
+      <div class="field">
+        <label>Price</label>
+        <input type="text" id="cfg-upsell-price" value="${state.upsell.price}">
+      </div>` : ''}`;
+  }
+
+  panel.innerHTML = `<div class="panel-title">${s.label}</div>` + body;
+
+  const logo = document.getElementById('cfg-logo');
+  if(logo) logo.addEventListener('input', e=>{ state.branding.logoText = e.target.value; renderPreview(); });
+  const accent = document.getElementById('cfg-accent');
+  if(accent) accent.addEventListener('input', e=>{ state.branding.accent = e.target.value; renderConfig(); renderPreview(); });
+  const badges = document.getElementById('cfg-badges');
+  if(badges) badges.addEventListener('change', e=>{ state.branding.badges = e.target.checked; renderPreview(); });
+  document.querySelectorAll('.cfg-pay').forEach(cb=>{
+    cb.addEventListener('change', e=>{ state.payments[e.target.dataset.key] = e.target.checked; renderPreview(); });
+  });
+  const upsellToggle = document.getElementById('cfg-upsell');
+  if(upsellToggle) upsellToggle.addEventListener('change', e=>{ state.upsell.enabled = e.target.checked; renderConfig(); renderPreview(); });
+  const upsellName = document.getElementById('cfg-upsell-name');
+  if(upsellName) upsellName.addEventListener('input', e=>{ state.upsell.name = e.target.value; renderPreview(); });
+  const upsellPrice = document.getElementById('cfg-upsell-price');
+  if(upsellPrice) upsellPrice.addEventListener('input', e=>{ state.upsell.price = e.target.value; renderPreview(); });
+}
+
+function renderPreview(){
+  const body = document.getElementById('preview-body');
+  const accent = state.branding.accent;
+  let html = `<div class="preview-logo"><span class="placeholder">${state.branding.logoText || 'Logo'}</span></div>`;
+
+  state.sections.forEach(s=>{
+    if(s.type==='express'){
+      html += `<div class="checkout-section">
+        <div class="express-row">
+          <div class="express-btn" style="background:#ffc439;color:#003087;">PayPal</div>
+          <div class="express-btn" style="background:#000;">Shop Pay</div>
+          <div class="express-btn" style="background:#000;">G Pay</div>
+        </div>
+      </div>`;
+    }
+    if(s.type==='contact'){
+      html += `<div class="checkout-section"><h4>Contact</h4><div class="fake-input">Email address</div></div>`;
+    }
+    if(s.type==='shipping'){
+      html += `<div class="checkout-section"><h4>Delivery</h4><div class="fake-input">Country / region</div><div class="fake-input">Address</div></div>`;
+    }
+    if(s.type==='delivery'){
+      html += `<div class="checkout-section"><h4>Shipping method</h4><div class="fake-input">Standard — Free</div></div>`;
+    }
+    if(s.type==='payment'){
+      const active = Object.entries(state.payments).filter(([k,v])=>v).map(([k])=>({card:'Card',applepay:'Apple Pay',googlepay:'Google Pay',paypal:'PayPal',klarna:'Klarna'}[k]));
+      html += `<div class="checkout-section">
+        <h4>Payment</h4>
+        <div class="fake-input">Card number</div>
+        <div class="pay-methods">${active.map(a=>`<span class="pay-chip">${a}</span>`).join('')}</div>
+        ${state.branding.badges ? `<div class="badges-row"><span class="badge-chip">🔒 Secure</span><span class="badge-chip">SSL</span><span class="badge-chip">Money-back</span></div>` : ''}
+      </div>`;
+    }
+    if(s.type==='summary'){
+      html += `<div class="checkout-section"><h4>Order summary</h4>`;
+      if(state.upsell.enabled){
+        html += `<div class="upsell-card">
+          <div class="thumb"></div>
+          <div class="info"><div class="name">${state.upsell.name}</div><div class="price">${state.upsell.price}</div></div>
+          <div class="upsell-add">Add</div>
+        </div><div style="height:10px"></div>`;
+      }
+      html += `
+        <div class="summary-row"><span>Subtotal</span><span>$64.00</span></div>
+        <div class="summary-row"><span>Shipping</span><span>Free</span></div>
+        <div class="summary-row total"><span>Total</span><span>$64.00</span></div>
+        <button class="pay-btn" style="background:${accent}">Pay now</button>
+      </div>`;
+    }
+  });
+  body.innerHTML = html;
+}
+
+document.getElementById('dev-desktop').addEventListener('click', ()=>{
+  state.device='desktop';
+  document.getElementById('dev-desktop').classList.add('active');
+  document.getElementById('dev-mobile').classList.remove('active');
+  document.getElementById('device-frame').className = 'device-frame desktop';
+});
+document.getElementById('dev-mobile').addEventListener('click', ()=>{
+  state.device='mobile';
+  document.getElementById('dev-mobile').classList.add('active');
+  document.getElementById('dev-desktop').classList.remove('active');
+  document.getElementById('device-frame').className = 'device-frame mobile';
+});
+
+document.getElementById('add-section').addEventListener('click', ()=>{
+  alert('In Shopify, additional sections are limited to fixed content blocks — this is one of the constraints your Revley builder can improve on.');
+});
+
+renderSections();
+renderConfig();
+renderPreview();
+</script>
+</body>
+</html>

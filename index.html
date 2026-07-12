@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Revley — Checkout Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="logo-mark">R</div>
+      <div>
+        <div class="topbar-title">Checkout builder</div>
+        <div class="topbar-sub">im8health · Checkout · agent live</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="layout-select">
+        <label>Layout</label>
+        <select id="layout-picker">
+          <option value="split">Split view</option>
+          <option value="steps">Progress bar</option>
+          <option value="accordion" selected>Accordion</option>
+          <option value="full">Full (single column)</option>
+        </select>
+      </div>
+      <div class="layout-select" title="Theme is a brand/aesthetic choice — there's no reliable data saying one theme converts better than another, so the agent doesn't score it.">
+        <label>Theme</label>
+        <select id="theme-picker">
+          <option value="minimal" selected>Minimal</option>
+          <option value="bold">Bold (dark)</option>
+          <option value="warm">Warm</option>
+        </select>
+      </div>
+      <div class="device-toggle">
+        <button id="dev-desktop" class="active">Desktop</button>
+        <button id="dev-mobile">Mobile</button>
+      </div>
+      <button class="btn">Discard</button>
+      <button class="btn btn-primary">Publish</button>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <!-- SECTIONS LIST -->
+    <div class="sections-panel">
+      <div class="panel-title">Sections</div>
+      <div id="section-list"></div>
+      <button class="add-section-btn" id="add-section">+ Add section</button>
+    </div>
+
+    <!-- PREVIEW -->
+    <div class="preview-panel">
+      <div class="device-frame desktop" id="device-frame">
+        <div class="preview-topbar">
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        </div>
+        <div class="preview-body" id="preview-body"></div>
+      </div>
+    </div>
+
+    <!-- AGENT + CONFIG -->
+    <div class="side-panel">
+      <div class="agent-block">
+        <div class="agent-head">
+          <div class="agent-dot"></div>
+          <div class="agent-label">Agent · live</div>
+        </div>
+        <div class="score-row">
+          <div class="score-num" id="score-num">—</div>
+          <div class="score-delta" id="score-delta"></div>
+        </div>
+        <div class="score-label">Predicted checkout conversion score</div>
+        <div class="score-bar"><div class="score-bar-fill" id="score-bar-fill" style="width:0%"></div></div>
+
+        <div class="metric-divider"></div>
+
+        <div class="score-row" style="margin-top:12px;">
+          <div class="score-num" id="approval-num" style="font-size:24px;">—</div>
+          <div class="score-delta" id="approval-delta"></div>
+        </div>
+        <div class="score-label">Estimated payment approval rate</div>
+        <div class="approval-note">More payment methods give customers a fallback when one is declined — a separate lever from conversion.</div>
+      </div>
+      <div id="suggestions" style="padding:14px 16px;"></div>
+
+      <div class="tab-strip" style="margin-top:auto;">
+        <button class="active" data-tab="config">Section settings</button>
+      </div>
+      <div class="tab-content active" id="tab-config">
+        <div id="config-panel"><div class="empty-config">Select a section on the left to edit its settings.</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
